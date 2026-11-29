@@ -45,7 +45,7 @@ namespace Loupedeck.KeyboPlugin
 
         private record LiveSession(String Status, String BridgeId, String SessionId, String Cwd, String Name, Int32 Pid);
 
-        private record Snapshot(IReadOnlyList<SessionInfo> All, IReadOnlyList<SessionInfo> Pinned, String CurrentId, String LatestCodexId = null);
+        private record Snapshot(IReadOnlyList<SessionInfo> All, IReadOnlyList<SessionInfo> Pinned, String CurrentId);
 
         private readonly Dictionary<String, SessionFile> _cache = new Dictionary<String, SessionFile>();
         private readonly Dictionary<String, SessionStatus> _lastStatus = new Dictionary<String, SessionStatus>();
@@ -78,7 +78,7 @@ namespace Loupedeck.KeyboPlugin
 
         // The session on screen right now. Claude logs a switch at once, but its session file
         // catches up about a second later, so this reads the log when a key needs the answer now.
-        // When Codex is in front, the thread it last opened. If its log says nothing, its most recently active thread.
+        // When Codex is in front, the selected thread from its desktop log.
         // When Teams is in front, the chat open in its main window. When Safari is, its front tab. When any other app is,
         // its front window.
         public SessionInfo FocusedNow()
@@ -89,7 +89,7 @@ namespace Loupedeck.KeyboPlugin
             {
                 TeamsChats.BundleId => TeamsChats.ReadOpenChat(),
                 SafariTabs.BundleId => SafariTabs.ReadFront(),
-                CodexThreads.BundleId => this.Get(CodexThreads.ReadOpenThreadId()) ?? this.Get(this._snapshot.LatestCodexId),
+                CodexThreads.BundleId => this.Get(this._codex.ReadOpenThreadId(front.Pid)),
                 ClaudeApp.BundleId or null => this.Get(ReadFocusedIdFromLog()) ?? this.Current,
                 _ => AppWindows.ReadFront(front),
             };
@@ -169,7 +169,7 @@ namespace Loupedeck.KeyboPlugin
                 var teamsChanged = TeamsChats.Poll();
                 var appsChanged = AppWindows.Poll();
 
-                if (teamsChanged || appsChanged || !snapshot.All.SequenceEqual(before.All) || snapshot.CurrentId != before.CurrentId || snapshot.LatestCodexId != before.LatestCodexId)
+                if (teamsChanged || appsChanged || !snapshot.All.SequenceEqual(before.All) || snapshot.CurrentId != before.CurrentId)
                 {
                     this._snapshot = snapshot;
 
@@ -239,9 +239,8 @@ namespace Loupedeck.KeyboPlugin
                 all.Add(new SessionInfo(thread.Id, thread.Name, this.TrackDone(thread.Id, thread.Status, thread.Id == onScreenId), null, IsCodex: true));
             }
 
-            var latestCodexId = codex?.OrderByDescending(t => t.RecencyMs).FirstOrDefault()?.Id;
             var pinnedIds = sessions.Where(s => s.IsPinned).Select(s => s.Id).ToHashSet();
-            return new Snapshot(all, all.Where(s => pinnedIds.Contains(s.Id)).Take(PinCount).ToList(), currentId, latestCodexId);
+            return new Snapshot(all, all.Where(s => pinnedIds.Contains(s.Id)).Take(PinCount).ToList(), currentId);
         }
 
         // Claude sometimes saves a session file for a moment without its title, or replaces the file while
@@ -317,10 +316,12 @@ namespace Loupedeck.KeyboPlugin
                 return null;
             }
 
-            return ClaudeApp.Front()?.BundleId switch
+            var front = ClaudeApp.Front();
+
+            return front?.BundleId switch
             {
                 ClaudeApp.BundleId => ReadFocusedIdFromLog() ?? currentId,
-                CodexThreads.BundleId => CodexThreads.ReadOpenThreadId(),
+                CodexThreads.BundleId => this._codex.ReadOpenThreadId(front.Pid),
                 _ => null,
             };
         }

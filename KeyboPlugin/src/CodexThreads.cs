@@ -3,13 +3,14 @@ namespace Loupedeck.KeyboPlugin
     using System;
     using System.Collections.Generic;
     using System.Diagnostics;
+    using System.Globalization;
     using System.IO;
     using System.Linq;
     using System.Text;
     using System.Text.Json;
     using System.Text.RegularExpressions;
 
-    public record CodexThread(String Id, String Name, SessionStatus Status, Int64 RecencyMs);
+    public record CodexThread(String Id, String Name, SessionStatus Status);
 
     // Reads the Codex app's own thread list and transcripts, so Codex threads can sit on session keys.
     // These files are undocumented. All knowledge of their format stays in this class.
@@ -27,9 +28,13 @@ namespace Loupedeck.KeyboPlugin
         private static readonly String Database = Path.Combine(Home, ".codex", "state_5.sqlite");
         private static readonly String Logs = Path.Combine(Home, "Library", "Logs", BundleId);
 
-        // Codex lists a thread's queue once each time you open it, new threads included. Other thread lines also
-        // fire for every sidebar thread when the window reloads, or for background review threads.
-        private static readonly Regex OpenLine = new Regex(@"conversationId=([0-9a-f-]{36})[^\n]*method=thread/(queue/list)\b", RegexOptions.Compiled);
+        private static readonly Regex DesktopLogName = new Regex(@"^(codex-desktop-[0-9a-f-]{36}-)(\d+)-t", RegexOptions.Compiled);
+
+        // The route is the chat on screen even when the browser sidebar belongs to a different conversation.
+        // A queue request is a fallback for older Codex versions that did not log the route.
+        private static readonly Regex RouteLine = new Regex(@"^(\S+) \w+ \[electron-message-handler\] IAB_LIFECYCLE received browser sidebar owner sync\b.*\bownerRoutePath=(\S+)", RegexOptions.Compiled);
+        private static readonly Regex QueueLine = new Regex(@"^(\S+) \w+ \[AppServerConnection\] response_routed\b.*\bconversationId=([0-9a-f-]{36}).*\bmethod=thread/queue/list\b", RegexOptions.Compiled);
+        private static readonly Regex ThreadRoute = new Regex(@"^/local/([0-9a-f-]{36})(?:[/?#]|$)", RegexOptions.Compiled);
 
         // A thread untouched for this long is not working, whatever its transcript last said.
         private static readonly TimeSpan BusyQuietLimit = TimeSpan.FromMinutes(10);
@@ -37,7 +42,15 @@ namespace Loupedeck.KeyboPlugin
         // Only threads with recent writes can be busy or waiting, so older transcripts are never opened.
         private static readonly TimeSpan ActiveLimit = TimeSpan.FromHours(12);
 
-        private record Row(String Id, String Name, String RolloutPath, Int64 RecencyMs);
+        private record Row(String Id, String Name, String RolloutPath);
+
+        private record OpenEvent(DateTimeOffset At, String Id, Boolean IsRoute);
+
+        private sealed class OpenLog
+        {
+            public Int64 Offset;
+            public OpenEvent Latest;
+        }
 
         // How far each transcript has been read, and the turn's state at that point.
         private sealed class Turn
@@ -48,6 +61,9 @@ namespace Loupedeck.KeyboPlugin
         }
 
         private readonly Dictionary<String, Turn> _turns = new();
+        private readonly Dictionary<String, OpenLog> _openLogs = new();
+        private readonly Object _openLock = new();
+        private String _logLaunch;
 
         private List<Row> _rows;
         private DateTime _databaseWritten;
@@ -64,7 +80,7 @@ namespace Loupedeck.KeyboPlugin
             }
 
             var running = IsRunning();
-            return this._rows.Select(r => new CodexThread(r.Id, r.Name, running ? this.ReadStatus(r.RolloutPath) : SessionStatus.NotRunning, r.RecencyMs)).ToList();
+            return this._rows.Select(r => new CodexThread(r.Id, r.Name, running ? this.ReadStatus(r.RolloutPath) : SessionStatus.NotRunning)).ToList();
         }
 
         public static void Open(String id)
@@ -75,32 +91,100 @@ namespace Loupedeck.KeyboPlugin
             }
         }
 
-        // The thread on screen: the last one Codex opened, from its newest log. Null if the log says nothing.
-        public static String ReadOpenThreadId()
+        public String ReadOpenThreadId(Int32 pid)
+        {
+            lock (this._openLock)
+            {
+                return this.ReadOpenThreadId(new DirectoryInfo(Logs), pid);
+            }
+        }
+
+        // Logs roll over by date and are split by process. Use the front app's PID to locate its launch,
+        // then compare events within that launch by their own time, regardless of which file was written last.
+        private String ReadOpenThreadId(DirectoryInfo directory, Int32 pid)
         {
             try
             {
-                var logs = new DirectoryInfo(Logs).EnumerateFiles("*.log", SearchOption.AllDirectories)
+                var logs = directory.EnumerateFiles("codex-desktop-*.log", SearchOption.AllDirectories)
                     .Where(f => f.Length > 0)
                     .OrderByDescending(f => f.LastWriteTimeUtc)
-                    .Take(3);
+                    .ToList();
+                var processId = pid.ToString(CultureInfo.InvariantCulture);
+                var launch = logs.Select(f => DesktopLogName.Match(f.Name))
+                    .FirstOrDefault(m => m.Success && m.Groups[2].Value == processId)?.Groups[1].Value;
 
-                foreach (var log in logs)
+                if (launch != this._logLaunch)
                 {
-                    var id = ReadTail(log.FullName).Select(l => OpenLine.Match(l)).LastOrDefault(m => m.Success)?.Groups[1].Value;
+                    this._openLogs.Clear();
+                    this._logLaunch = launch;
+                }
 
-                    if (id != null)
+                if (launch == null)
+                {
+                    return null;
+                }
+
+                OpenEvent latest = null;
+
+                foreach (var log in logs.Where(f => f.Name.StartsWith(launch, StringComparison.Ordinal)))
+                {
+                    if (latest?.IsRoute == true && log.LastWriteTimeUtc < latest.At.UtcDateTime)
                     {
-                        return id;
+                        break;
+                    }
+
+                    latest = NewerOpenEvent(latest, this.ReadOpenLog(log));
+                }
+
+                return latest?.Id;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
+        private OpenEvent ReadOpenLog(FileInfo log)
+        {
+            if (!this._openLogs.TryGetValue(log.FullName, out var state) || log.Length < state.Offset)
+            {
+                state = new OpenLog();
+                this._openLogs[log.FullName] = state;
+            }
+
+            if (log.Length > state.Offset)
+            {
+                foreach (var line in ReadLines(log.FullName, state.Offset, false, out state.Offset))
+                {
+                    var route = RouteLine.Match(line);
+                    var match = route.Success ? route : QueueLine.Match(line);
+
+                    if (match.Success && DateTimeOffset.TryParse(match.Groups[1].Value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at))
+                    {
+                        // An explicit route away from a local chat clears the selection.
+                        var id = route.Success ? ThreadRoute.Match(route.Groups[2].Value).Groups[1].Value : match.Groups[2].Value;
+                        state.Latest = NewerOpenEvent(state.Latest, new OpenEvent(at, Guid.TryParseExact(id, "D", out _) ? id : null, route.Success));
                     }
                 }
             }
-            catch (IOException)
+
+            return state.Latest;
+        }
+
+        // Once Codex reports routes, queue refreshes are no longer evidence of a switch.
+        private static OpenEvent NewerOpenEvent(OpenEvent previous, OpenEvent next)
+        {
+            if (previous == null || next == null)
             {
-                // Fall back to the most recent thread.
+                return next ?? previous;
             }
 
-            return null;
+            if (previous.IsRoute != next.IsRoute)
+            {
+                return next.IsRoute ? next : previous;
+            }
+
+            return next.At >= previous.At ? next : previous;
         }
 
         // The database only changes when Codex writes, so it is read again only then.
@@ -116,12 +200,12 @@ namespace Loupedeck.KeyboPlugin
             try
             {
                 var json = RunSqlite(
-                    "select id, name, title, rollout_path, recency_at_ms from threads " +
+                    "select id, name, title, rollout_path from threads " +
                     "where archived = 0 and source not like '{%' and preview <> ''");
 
                 using var document = JsonDocument.Parse(String.IsNullOrWhiteSpace(json) ? "[]" : json);
                 this._rows = document.RootElement.EnumerateArray()
-                    .Select(t => new Row(GetString(t, "id"), ToName(GetString(t, "name"), GetString(t, "title")), GetString(t, "rollout_path"), t.GetProperty("recency_at_ms").GetInt64()))
+                    .Select(t => new Row(GetString(t, "id"), ToName(GetString(t, "name"), GetString(t, "title")), GetString(t, "rollout_path")))
                     .ToList();
                 this._databaseWritten = written;
 
@@ -276,20 +360,6 @@ namespace Loupedeck.KeyboPlugin
 
             var lines = Encoding.UTF8.GetString(bytes, 0, complete).Split('\n').Where(l => l.Length > 0);
             return (skipFirst ? lines.Skip(1) : lines).ToList();
-        }
-
-        // Whole lines only. The first one may be cut off by the tail, and the last one may be half written.
-        private static IReadOnlyList<String> ReadTail(String path, Int32 tailBytes = TailBytes)
-        {
-            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var length = (Int32)Math.Min(file.Length, tailBytes);
-            var bytes = new Byte[length];
-
-            file.Seek(-length, SeekOrigin.End);
-            file.ReadExactly(bytes);
-
-            var lines = Encoding.UTF8.GetString(bytes).Split('\n');
-            return lines.Skip(length < file.Length ? 1 : 0).Take(lines.Length - 1 - (length < file.Length ? 1 : 0)).Where(l => l.Length > 0).ToList();
         }
 
         // The link that opens a thread, or null.
