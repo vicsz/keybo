@@ -76,8 +76,9 @@ Mac and tools:
 ## README art (`art/`)
 - `keybo.png`: animated PNG (idle blink, then the DVD bounce gag), Pet frames at 3× with no smoothing.
 - `moods.svg`: eight Pet frames with their signs drawn as `KeyArt.Pet` draws them, with captions.
-- `keypad.svg`: one layout, hand-built SVG keys plus Keybo as an embedded frame.
-- Made once with a throwaway script, from `Pet/` frames and the key drawing code. Redo them if the frames or key looks change.
+- `agents.png` and `tools.png` show two example pages. The separate images fit side by side or stack on narrow screens.
+- `pins.png` shows four session keys with a Teams chat, Outlook, a Safari tab and a VS Code window.
+- The page and pin previews use `KeyArt` at 116×116 with sample data. Teams and Outlook use Microsoft's public product icons in the previews. Redo the art if the frames or key looks change.
 
 ## macOS sources
 - CPU: `host_statistics` `HOST_CPU_LOAD_INFO`, tick deltas between samples.

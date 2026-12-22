@@ -5,20 +5,26 @@
 **A desk pet for your MX Creative Keypad that also does real work.**
 
 Keybo is a little pixel robot that lives on one key and keeps an eye on your Mac and your agents. He blinks while
-all is well, dozes when you step away, and holds up a sign when something needs you. Tap him and he takes you there.
+all is well and dozes when you step away. When Claude needs an answer or Codex finishes a review, he holds up a
+sign. Tap him to open the session.
 
-Around Keybo go the keys he watches over: Claude and Codex session keys with Dictate, Return and Cancel, live Mac
-stats, and a few tools. Pick the ones you want; each is its own key.
+You choose what goes where. Try putting a Teams chat and Outlook beside your Claude and Codex sessions, with
+Dictate, Return and Usage along the bottom. Flip to a second page for Keybo, your mic and speakers, a Pomodoro
+and live Mac stats.
 
-<img src="art/keypad.svg" width="400" alt="The keypad: a Claude session on step 3 of 5, one waiting for you, the Usage ring at 72% of the week left, CPU at 23%, Keybo holding a Claude sign with an exclamation mark, a Pomodoro at 14:32, and Dictate, Return and Cancel">
+<p align="center">
+  <img src="art/agents.png" width="360" alt="Claude working on Login bug and waiting on Tax receipts, a finished Codex code review, an unread Teams chat, Outlook with a badge of 3, Pin here, Dictate, Return and 72% of the Codex week left">
+  &ensp;
+  <img src="art/tools.png" width="360" alt="Keybo holding a Codex check mark between a live mic and speakers at 48%, with Pomodoro, Keep awake and Battery above and CPU, Wi-Fi and Network below">
+</p>
 
 ## What Keybo does
 
 <img src="art/moods.svg" width="786" alt="Keybo's moods: blinking when all is good, asleep when you stepped away, a Claude sign with ! when a session needs you, a Codex sign with a tick and 2 when two threads are done, Pomodoro done, Disk 12% when it runs low, an angry red Hot 96° when the Mac is too hot, and eating the sign after a tap">
 
-He shows one thing at a time, the most important first: something wrong with the Mac (red), a session waiting on
-you (!), a finished Pomodoro, a finished session (✓), then something running low (amber). The count says how many
-sessions are waiting or done.
+Keybo watches Claude Code sessions and Codex threads even if you haven't pinned them. He shows one thing at a time.
+A red Mac warning comes first, then a session waiting on you (!), a finished Pomodoro, a finished session (✓)
+and finally an amber Mac warning. If several sessions are waiting or done, the sign shows how many.
 
 Tap him to deal with it. A session opens, and Keybo leaves it be until it changes state again. A Mac problem gets
 eaten and stays quiet for 30 minutes, except memory: when it runs out, walls close in on him, and a tap opens them.
@@ -44,39 +50,57 @@ In Logi Options+ the keys come in four groups.
 
 | Key | Tap | Hold |
 |---|---|---|
-| Session key 1–6 | Open what's pinned: a Claude session, a Codex thread, a Teams chat, a Safari tab or any app's window. Empty: pin what's in front | Choose: Pin here, Unpin |
-| Dictate | Start or stop dictation in the app in front: Claude's mic in Claude, ChatGPT's dictation anywhere else. Faint red arcs ripple round the mic while either is recording | — |
-| Return | Press Return in the app in front: sends, or finishes dictation. A soft red dot shows while you're dictating | — |
-| Cancel | Press Escape in the app in front: cancels dictation or interrupts | Choose: Archive |
-| Usage | Step through your limits: Claude's 5 hours and week, then Codex's | — |
+| Session key 1–6 | Tap an empty key to pin what's in front. Tap again to open it | Pin here or Unpin |
+| Dictate | Start or stop dictation using Claude's mic in Claude and ChatGPT's everywhere else. Red arcs ripple around the mic while recording | — |
+| Return | Press Return in the front app. A red dot means you're dictating | — |
+| Usage | Cycle through the 5-hour and weekly limits for Claude, then Codex | — |
+| Cancel | Press Escape to cancel dictation or interrupt a turn | Archive the current Claude session |
 
-Session key colours: blue dots = working, amber = waiting for you, green = finished, grey = idle.
-A small icon on the bubble's top-right corner shows the app: Claude, ChatGPT for Codex, Teams, Safari or any other app. A Teams chat turns green with a dot when it has a new message: pin it with Teams in front and the chat open, and a tap opens it again. Unread only updates while Teams shows its Chat view. Teams keys need Logi Plugin Service allowed under Privacy & Security > Accessibility. A Safari tab shows a small browser window and its title: pin it with Safari in front, and a tap switches back to it, or opens it again if it was closed. The first time, macOS asks to let Logi Plugin Service control Safari: choose OK.
+**Session keys.** Open a Claude Code session or a Codex thread and tap an empty key. The corner icon identifies
+the app. Codex uses the ChatGPT icon. A blue bubble means the agent is working. Claude can show the current
+step, like **3/5**, in place of the moving dots. Amber means the agent needs you, green means it's finished
+and grey means it's idle.
 
-Any other app gets the same small window, with its own icon. A window that shows a file or folder keeps its own name: a
-Terminal window shows its directory, and a VS Code window its folder while a file is open in it. Pin it with the window
-in front; a tap brings that window back, or opens the app if the window has closed. Any other app's key just says the
-app's name, since a window like Messages' changes what it shows, and a tap brings the app forward. The key turns green
-with the count when the app's Dock badge is new to you. Once you've looked at the app, with a tap or any other way, the
-count stays in grey until it goes up, since some badges, like Calendar's invitations, don't clear when you open the app.
-The key goes dark while the app isn't running. It needs the same Accessibility permission as Teams. An empty key always
-pins what's in front, so have Claude in front to pin a Claude session.
+**Hold to choose.** Bring a different session or app to the front, hold the key you want to reuse and let go
+on **Pin here**. Keep holding for **Unpin** on an occupied key, or **Never mind** to leave it alone. Each choice
+lasts about a second. To archive a Claude session, tap its key to open it, then hold **Cancel** and release on
+**Archive**.
 
-**Hold to choose.** Hold a session key or Cancel and the key itself steps through its choices, about a second each;
-let go on the one you want. A session key offers Pin here (what's in front goes on that key), then Unpin, then
-Never mind. Cancel offers Archive (the Claude session on screen), then Never mind. To archive a key's session, tap the
-key to open it, then hold Cancel.
+#### Pin more than agents
 
-**Usage** shows how much is left of your Claude and Codex limits and whether you're on track, with the app's icon in
-the corner. The ring is what's left, and the white tick is where an even pace would leave you today. The colour is the
-forecast: green, you'll finish under; amber, faster than an even pace; red, you'll run out before it resets, and the
-line under the ring says roughly when; grey, the number is out of date. A tap steps through the limits it can read:
-Claude's 5 hours and week, then Codex's. A week heading for red takes over the key, whichever app it's from, until you
-tap past it. Claude accounts with a spend limit show the month in dollars. It checks every 5 minutes.
-Claude's limits need the Claude CLI signed in (`claude auth login`). The first time, macOS asks to let `security` read
-"Claude Code-credentials": choose **Always Allow**. Keybo only reads that sign-in while a Usage key is on the keypad,
-and never saves or logs it. Codex's limits come from the ChatGPT app, signed in with your ChatGPT account, through the
-Codex tool inside it, which handles its own sign-in.
+Use any of the six session keys for a Teams chat, an app, a Safari tab or a window.
+
+<p>
+  <img src="art/pins.png" width="518" alt="Four pins showing an unread Design team chat in Teams, an Outlook Dock badge of 3, the API docs tab in Safari and the keybo folder in VS Code">
+</p>
+
+- **Teams.** Open a chat and tap an empty key. Tap it again to return to that conversation. A green key with
+  a dot means there's a new message. Keybo looks for English labels and checks for unread messages only
+  while Teams shows its Chat view.
+- **Outlook and other apps.** Tap to bring the app forward or launch it. A new Dock badge turns the key green.
+  Once you've seen the app, the count stays grey until it goes up again. The key goes dark when the app quits.
+- **Safari.** Pin a web page. A tap finds the tab across Safari windows or reopens the page if you closed it.
+- **App windows.** If the app tells macOS which file or folder a window shows, Keybo can pin that window.
+  In VS Code, open a file first so the key shows the project folder. In Terminal, it shows the directory.
+  If the window is gone, a tap opens the app.
+
+For Teams, window pins and Dock badges, allow **Logi Plugin Service** under **Privacy & Security → Accessibility**.
+For Safari, choose **OK** when macOS first asks to let Logi Plugin Service control it.
+
+#### Usage
+
+The corner icon shows whose limit you're looking at. The ring shows how much you have left. The white tick marks
+where you'd be at an even pace. Green means you're on track, amber means you're spending faster than that pace,
+and red means you're likely to run out before the limit resets. Look below the red ring for an estimate of
+when you'll run out. Grey means the reading is out of date.
+
+Tap to cycle through the limits Keybo can read. Claude accounts with a spend limit show the month in dollars.
+If a weekly or monthly limit turns red, it takes over the key until you tap past it. Keybo checks the limits
+when Usage first appears on the keypad and every five minutes after that.
+
+For Claude, sign in to the Claude CLI (`claude auth login`). The first time macOS asks to let `security` read
+“Claude Code-credentials”, choose **Always Allow**. Keybo never saves or logs the token. For Codex, sign in to
+the ChatGPT app. Keybo asks its built-in Codex tool for the limits.
 
 ### System
 
@@ -87,22 +111,27 @@ Codex tool inside it, which handles its own sign-in.
 | SSD | Free space on the startup disk, as Finder shows it. The bar is space used | Blue, amber under 15% free, red under 5% |
 | Network | Download and upload speeds, each with a graph | Blue down, purple up |
 | Disk activity | Read and write speeds across all disks, each with a graph | Blue read, purple write |
-| Battery | Charge, and the time left or time to full | Green, amber under 20%, red under 10% |
+| Battery | Charge and time left or time to full. A dash on Macs without a battery | Green while charging or at 20% and up, amber under 20%, red under 10% |
 | CPU temp | CPU temperature, and the last two minutes as a graph | Green, amber from 80°, red from 95° |
 | GPU | GPU load, and the last minute as a graph | Purple, amber over 70%, red over 90% |
 | Busiest app | The app using the most CPU (helpers count toward their app), its icon in a ring that fills at one full core. Tap to open Activity Monitor | Ring green, amber over 100% |
 | Connection | Ethernet or Wi-Fi and its link speed; on Wi-Fi, the signal above the noise in dB. With both up, a tap switches between them | Wi-Fi green from 25 dB, amber from 15 dB, red below; red offline |
 
-The stat keys only read the system while one of them is on the keypad.
+Keybo, Mic, Sound and the System keys share one monitor. It stops about five seconds after the last of those
+keys goes out of view.
 
 ### Tools
 
 | Key | What it does |
 |---|---|
-| Mic | The mic an app is recording from, else the default one, named at the top: Ready (grey) while it's free, Live (red) with the recording app's icon, Muted (slashed). Muted while an app is still listening glows amber, since it can't hear you. Tap to mute or unmute that mic; one that can't be muted, like an iPhone's, says No mute |
-| Sound | The sound output an app is playing through, else the default one, named at the top, and its volume: grey while nothing plays, blue with moving waves and the playing app's icon while an app plays through it, Muted (slashed). Muted while something plays glows amber, since you're missing it. Tap to mute or unmute that output; one that can't be muted (Fixed, like many displays) says No mute |
-| Keep awake | Tap to keep the Mac and its screen on, with no screen saver or lock, say to watch a long call without touching anything; tap again to let them sleep. The cup steams while on. Starts off whenever the plugin loads |
-| Pomodoro | A 25-minute timer. Tap to start, pause or carry on; hold to reset. A sound plays at the end and the key glows green until tapped |
+| Mic | Grey **Ready** when the mic is free. Red **Live** with the recording app's icon while it's in use. Tap to mute or unmute |
+| Sound | Shows the volume or **Fixed** for an output without volume control. Blue waves ripple beside the speaker while an app plays audio, with its icon in the corner. Tap to mute or unmute |
+| Keep awake | Tap to keep the Mac and screen awake and unlocked. The cup steams while it's on. Tap again to let them sleep. Starts off each time the plugin loads |
+| Pomodoro | Tap to start, pause or resume a 25-minute timer. Hold to reset. A sound plays at the end and the key glows green until tapped |
+
+Mic and Sound show the device in use, or the default device when idle. The name at the top tells you which
+device a tap will mute. A slash means it's muted. An amber glow means an app is still using it. If the device
+can't be muted, a tap briefly shows **No mute**.
 
 ### Pets
 
@@ -112,29 +141,45 @@ The stat keys only read the system while one of them is on the keypad.
 
 ## Install
 
-You need a Mac, Logi Options+ (signed in to a Logi account) and an MX Creative Keypad. The Claude keys need the
-Claude desktop app; Usage also needs the Claude CLI, and the ChatGPT app for Codex's limits.
+You need a Mac, an MX Creative Keypad and Logi Options+ signed in to a Logi account. For Claude Code sessions,
+install the Claude desktop app. For Codex threads, install the ChatGPT app. See [Usage](#usage) for the
+sign-ins each app needs to show its limits.
 
 ### 1. Get the plugin
 
-**From a release (any other Mac).** Download the `.lplug4` file from the
+**From a release.** Download the `.lplug4` file from the
 [latest release](https://github.com/vicsz/keybo/releases/latest) and double-click it. Logi Options+ installs it.
+The [v1.0 release](https://github.com/vicsz/keybo/tree/v1.0#readme) predates app and chat pins, Codex usage
+and the Sound key. Build from source for all the keys pictured above.
 
-**Build it.** Clone this repo somewhere it can stay: the built plugin runs from this folder.
+**Build from source.** Clone this repo somewhere it can stay. Logi runs the plugin from the build folder.
+From the repo root, install the .NET 10 SDK and LogiPluginTool if needed, then build.
 
 1. `brew install --cask dotnet-sdk`
 2. `dotnet tool install --global LogiPluginTool`
 3. `cd KeyboPlugin && dotnet build`
 
-Or open the folder in Claude Code and say "install this for me". It reads `AGENTS.md` and does the rest.
+Or open the folder in Claude Code or Codex and ask it to install Keybo using `AGENTS.md`.
 
 ### 2. Place the keys
 
-Logi plugins can't ship a layout, so you drag each key on once:
+Set up your layout once in Logi Options+.
 
 1. Open Logi Options+ and select your keypad.
 2. Add a page, or use one with free keys.
 3. Open **All actions**, select **Keybo**, and drag the keys you want from **Agents**, **System**, **Tools** and **Pets**.
+
+To copy the two pages at the top, place these keys from left to right.
+
+| Row | Page 1 | Page 2 |
+|---|---|---|
+| Top | Session keys 1, 2, 3 | Pomodoro, Keep awake, Battery |
+| Middle | Session keys 4, 5, 6 | Mic, Keybo, Sound |
+| Bottom | Dictate, Return, Usage | CPU, Connection, Network |
+
+Use each session key number once so the keys can hold different pins. On first use, Keybo can fill up to
+three keys with sessions you've already pinned in Claude. Open a session, chat, tab or app and tap an empty
+key to [pin it](#pin-more-than-agents). The **Connection** key shows Wi-Fi or Ethernet.
 
 ### 3. Set the dictation shortcuts
 
@@ -156,11 +201,10 @@ Add this to `~/.claude/CLAUDE.md` so session names fit on a key:
 ## Limits
 
 - Mac only.
-- **The Claude keys and Keybo's session signs read Claude's and Codex's own files, which are undocumented, so an app
-  update can break them.** Hooks would be steadier but need setting up on every machine; Keybo works with nothing to configure.
-- Session keys work with Claude Code sessions and Codex threads, not regular chats. Cursor isn't supported: no link opens a local Cursor chat.
-- Codex covers the session keys, Return and Cancel. Archive is Claude only.
-- Six separate session keys, because a key isn't told where it sits on the keypad.
+- Session keys and Keybo's signs rely on undocumented Claude and Codex files. An app update can break them.
+- Agent status is available for Claude Code sessions and Codex threads. Regular Claude and ChatGPT chats and
+  individual Cursor chats aren't supported. Archive works only in Claude.
+- There are six distinct pins across all pages. Placing the same numbered session key twice shows the same pin.
 - The dictation shortcuts are fixed. ChatGPT's stop sound only plays when a keypad key ends dictation.
 - Usage reads an undocumented Claude endpoint and Codex's experimental app server, so an update can break either. It
   goes grey rather than show a wrong number.
@@ -170,5 +214,4 @@ Add this to `~/.claude/CLAUDE.md` so session names fit on a key:
 - Mic and Sound mute only the device they show. One with no mute switch is muted by setting its volume to zero; if the plugin restarts while it's muted, unmuting sets 75% for a mic and 25% for speakers. An output with no volume control, as on many displays, shows Fixed.
 - Live and the moving waves mean an app has the device open, not that anything is audible: a call keeps both on throughout. System Settings' Sound pane counts too while it's open, since its input meter listens; Mic shows the pane's red speaker icon. With several apps playing, Sound shows one and keeps it until it stops. The app icons, and finding a device other than the default, need macOS 14.2 or later.
 - Keep awake works like `caffeinate -d -u` from inside the plugin, so it also holds off a screen lock that your company sets. If the plugin quits, the Mac can sleep and lock again.
-- Battery shows "no battery" on desktop Macs.
 - The keypad goes blank while the Mac is locked.
